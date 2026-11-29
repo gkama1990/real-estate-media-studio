@@ -1,0 +1,15 @@
+{
+  "name": "real-estate-media-studio",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Open-source hybrid media studio for real-estate photography and video production.",
+  "packageManager": "pnpm@10.8.0",
+  "scripts": {
+    "dev:web": "pnpm --filter @rems/web dev",
+    "build:web": "pnpm --filter @rems/web build",
+    "dev:desktop": "pnpm --filter @rems/desktop dev",
+    "tauri": "pnpm --filter @rems/desktop tauri",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": { "typescript": "^5.8.3" }
+}
