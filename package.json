@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "description": "Open-source hybrid media studio for real-estate photography and video production.",
-  "packageManager": "pnpm@10.8.0",
+  "packageManager": "pnpm@11.28.12",
   "scripts": {
     "dev:web": "pnpm --filter @rems/web dev",
     "build:web": "pnpm --filter @rems/web build",
