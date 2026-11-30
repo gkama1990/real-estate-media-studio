@@ -5,15 +5,17 @@ import type { PropertyProject } from "@rems/core";
 
 type StoredPhoto = { id: string; projectId: string; name: string; type: string; size: number; blob: Blob; order: number; createdAt: string };
 const DB_NAME = "rems-local";
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve,reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains("projects")) db.createObjectStore("projects", {keyPath:"id"});
-      if (!db.objectStoreNames.contains("assets")) {
-        const store = db.createObjectStore("assets", {keyPath:"id"});
+      const store = db.objectStoreNames.contains("assets")
+        ? req.transaction!.objectStore("assets")
+        : db.createObjectStore("assets", {keyPath:"id"});
+      if (!store.indexNames.contains("projectId")) {
         store.createIndex("projectId", "projectId", {unique:false});
       }
     };
