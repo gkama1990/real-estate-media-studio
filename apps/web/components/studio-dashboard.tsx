@@ -4,7 +4,7 @@ import { createProject, type PropertyProject } from "@rems/core";
 
 type Project = PropertyProject & { photoCount: number };
 const DB = "rems-local";
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -12,14 +12,16 @@ function openDb(): Promise<IDBDatabase> {
     request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains("projects")) db.createObjectStore("projects", { keyPath: "id" });
-      if (!db.objectStoreNames.contains("assets")) {
-        const assets = db.createObjectStore("assets", { keyPath: "id" });
+      const assets = db.objectStoreNames.contains("assets")
+        ? request.transaction!.objectStore("assets")
+        : db.createObjectStore("assets", { keyPath: "id" });
+      if (!assets.indexNames.contains("projectId")) {
         assets.createIndex("projectId", "projectId", { unique: false });
       }
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error ?? new Error("Δεν ήταν δυνατό το άνοιγμα της τοπικής βάσης."));
-    request.onblocked = () => reject(new Error("Η βάση δεδομένων χρησιμοποιείται από άλλη καρτέλα. Κλείσε τις άλλες καρτέλες της εφαρμογής και δοκίμασε ξανά."));
+    request.onblocked = () => reject(new Error("Η αναβάθμιση της τοπικής βάσης μπλοκαρίστηκε. Κλείσε τις άλλες καρτέλες της εφαρμογής και κάνε ανανέωση."));
   });
 }
 
